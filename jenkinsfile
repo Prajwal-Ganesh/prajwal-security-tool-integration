@@ -54,7 +54,7 @@ pipeline {
 
         stage('S4 - SonarQube Analysis') {
             steps {
-                withSonarQubeEnv(credentialsId: 'prajwal-sonarcloud'', installationName: 'prajwal-sonarcloud'') {
+                withSonarQubeEnv(credentialsId: 'Prajwal-SonarCloud', installationName: 'prajwal-sonarqube') {
                     sh '''#!/bin/bash
                         set -eux
                         export SONAR_SCANNER_VERSION=7.2.0.5079
@@ -64,8 +64,8 @@ pipeline {
                         export PATH=$SONAR_SCANNER_HOME/bin:$PATH
 
                         sonar-scanner \
-                        -Dsonar.organization="iamlokeshravi" \
-                        -Dsonar.projectKey="iamlokeshravi_DevsecopsLab05" \
+                        -Dsonar.organization="prajwal-ganesh" \
+                        -Dsonar.projectKey="Prajwal-Ganesh_prajwal-security-tool-integration" \
                         -Dsonar.host.url=https://sonarcloud.io \
                         -Dsonar.sources=. \
                         -Dsonar.python.coverage.reportPaths=coverage.xml \
