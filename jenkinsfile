@@ -9,7 +9,7 @@ pipeline {
         DOCKERHUB_USER = 'PrajwalK2708'
         IMAGE_NAME = 'jenkins-docker-lab'
         SONARQUBE = 'SonarCloud'
-        SONAR_TOKEN = credentials('prajwal-sonarcloud')
+        SONAR_TOKEN = credentials('Prajwal-SonarCloud')
     }
 
     stages {
