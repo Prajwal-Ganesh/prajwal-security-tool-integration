@@ -9,41 +9,24 @@ pipeline {
         DOCKERHUB_USER = 'PrajwalK2708'
         IMAGE_NAME = 'jenkins-docker-lab'
         SONARQUBE = 'SonarCloud'
-        SONAR_TOKEN = credentials('Prajwal-SonarCload')
+        SONAR_TOKEN = credentials('prajwal-sonarcloud')
     }
 
     stages {
 
-        stage('Clean Workspace') {
+        stage('S1 - Clean Workspace') {
             steps {
                 cleanWs()
             }
         }
 
-        stage('Checkout SCM') {
+        stage('S2 - Checkout SCM') {
             steps {
                 checkout scm
             }
         }
-        stage('Fetch Secret from Vault') {
-            steps {
-                script {
-                    withVault([vaultSecrets: [
-                        [path: 'secret/app_secret', secretValues: [
-                            [envVar: 'API_KEY', vaultKey: 'app1']
-                        ]]
-                    ]]) {
-                        sh '''
-                            echo "Using secret in Python app"
-               
-                            python3 python_app/app.py
-                        '''
-                    }
-                }
-            }
-        }
 
-        stage('GitLeaks Scan') {
+        stage('S3 - GitLeaks Scan') {
             steps {
                 sh '''#!/bin/bash
                     set -eux
@@ -69,9 +52,9 @@ pipeline {
             }
         }
 
-        stage('SonarQube Analysis') {
+        stage('S4 - SonarQube Analysis') {
             steps {
-                withSonarQubeEnv(credentialsId: 'Prajwal-SonarCloadr', installationName: 'Prajwal-SonarCload') {
+                withSonarQubeEnv(credentialsId: 'prajwal-sonarcloud'', installationName: 'prajwal-sonarcloud'') {
                     sh '''#!/bin/bash
                         set -eux
                         export SONAR_SCANNER_VERSION=7.2.0.5079
@@ -81,8 +64,8 @@ pipeline {
                         export PATH=$SONAR_SCANNER_HOME/bin:$PATH
 
                         sonar-scanner \
-                        -Dsonar.organization="akhilkakkireni15" \
-                        -Dsonar.projectKey="akhilkakkireni15_devsecops-lab" \
+                        -Dsonar.organization="iamlokeshravi" \
+                        -Dsonar.projectKey="iamlokeshravi_DevsecopsLab05" \
                         -Dsonar.host.url=https://sonarcloud.io \
                         -Dsonar.sources=. \
                         -Dsonar.python.coverage.reportPaths=coverage.xml \
@@ -96,7 +79,7 @@ pipeline {
             }
         }
 
-        stage('Quality Gate') {
+        stage('S5 - Quality Gate') {
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
@@ -104,7 +87,7 @@ pipeline {
             }
         }
 
-        stage('Docker Build for Python App') {
+        stage('S6 - Docker Build for Python App') {
             steps {
                 sh '''#!/bin/bash
                     set -eux
@@ -127,7 +110,7 @@ pipeline {
         }
 
 
-        stage('Trivy Image Scan') {
+        stage('S7 - Trivy Image Scan') {
             steps {
                 sh '''#!/bin/bash
                     set -eux
@@ -147,7 +130,7 @@ pipeline {
             }
         }
 
-        stage('Deploy App Locally') {
+        stage('S8 - Deploy App Locally') {
             when {
                 expression { currentBuild.currentResult == 'SUCCESS' }
             }
